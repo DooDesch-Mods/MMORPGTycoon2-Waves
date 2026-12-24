@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.3
+
+### Changed
+
+- The waves take less work from the graphics card.
+
 ## 0.1.2
 
 ### Fixed

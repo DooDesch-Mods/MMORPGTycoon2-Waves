@@ -45,12 +45,15 @@ vec2 mt2waves_slope(vec2 at, float pixel)
 		// Long waves travel faster, and each size runs a little to another side than the one before.
 		vec2 way = mat2(heading.x, heading.y, -heading.y, heading.x) * mt2wavesDrift.xy;
 		vec2 moved = way * sqrt(size / 20.0) / size, p = at / size;
-		sum += (mt2waves_gradient(p - moved) + mt2waves_gradient(p * 1.31 + 7.7 + moved.yx * 0.8)) * seen;
+		// One noise per size keeps the water cheap. Its grid is turned, so that no squares show.
+		float turn = 0.6 + 1.9 * float(i);
+		mat2 grid = mat2(cos(turn), sin(turn), -sin(turn), cos(turn));
+		sum += grid * mt2waves_gradient((p - moved) * grid) * seen;
 		float side = (i % 2 == 0) ? 0.55 + 0.2 * float(i) : -0.5 - 0.2 * float(i);
 		heading = vec2(cos(side), sin(side));
 		size *= 0.42;
 	}
-	return sum * 0.055 * mt2wavesDrift.w;
+	return sum * 0.078 * mt2wavesDrift.w;
 }
 // Rings of rain drops, one drop at a time in each cell.
 vec2 mt2waves_ring(vec2 p, float seconds)

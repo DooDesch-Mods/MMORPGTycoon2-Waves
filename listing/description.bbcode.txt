@@ -48,9 +48,9 @@ Open [b]Mods...[/b] and select [b]Waves[/b]. You can change wave height and spee
 [size=5][b]Not checked in the game yet[/b][/size]
 If one of these looks wrong for you, please tell me.
 [list]
+[*]The lighter waves of 0.1.3
 [*]Lakes
-[*]That the sea moves right after a world is loaded, as fixed in 0.1.2
-[*]MT2 Environment and MT2 Radiance together with Waves
+[*]Rain rings and white crests with MT2 Environment
 [*]Co-op
 [/list]
 
