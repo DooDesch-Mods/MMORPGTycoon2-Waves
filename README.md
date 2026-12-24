@@ -4,7 +4,7 @@ The water of MMORPG Tycoon 2 moves: waves, sun sparkles and foam that rolls onto
 
 > 🛟 **Need help or found a bug?** Get support at [support.doodesch.de/waves](https://support.doodesch.de/waves).
 
-> Seen in the game with version 0.1.2: the sea moves right after a world is loaded, also with Radiance and Environment installed. Not seen yet: the new waves of 0.2.0, lakes, rain rings and storm crests, co-op.
+> The sea moves right after a world is loaded, also with Radiance and Environment installed. The new wave look is brand new in 0.2.0, and the effects with Environment are young too. Tell me if something looks off.
 
 ## What it does
 
