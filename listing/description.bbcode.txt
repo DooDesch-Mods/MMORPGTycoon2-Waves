@@ -7,7 +7,7 @@ The water in your world stands still. This mod makes it move.
 
 [size=5][b]What it does[/b][/size]
 [list]
-[*][b]Waves[/b] run across the sea and the lakes. Long waves travel faster than short ones.
+[*][b]Waves[/b] run across the sea. Long waves travel faster than short ones.
 [*][b]Sun sparkles[/b] flash on the crests.
 [*][b]Lines of foam[/b] roll onto the shore.
 [*]Small waves fade out when you zoom away, so distant water stays calm.
