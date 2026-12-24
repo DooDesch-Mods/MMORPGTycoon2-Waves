@@ -1,0 +1,1 @@
+Makes the sea and lakes move: waves, sun sparkles and foam that rolls onto the shore. Needs MT2 Mod Framework 0.8.0.

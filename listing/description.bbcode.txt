@@ -1,0 +1,54 @@
+[size=6][b]MT2 Waves[/b][/size]
+The water in your world stands still. This mod makes it move.
+
+🛟 [b]Need help or found a bug?[/b] Get support at [url=https://support.doodesch.de/waves]support.doodesch.de/waves[/url].
+
+[url=https://mods.doodesch.de][img]https://mods.doodesch.de/img/badge.png[/img][/url]
+
+[size=5][b]What it does[/b][/size]
+[list]
+[*][b]Waves[/b] run across the sea and the lakes. Long waves travel faster than short ones.
+[*][b]Sun sparkles[/b] flash on the crests.
+[*][b]Lines of foam[/b] roll onto the shore.
+[*]Small waves fade out when you zoom away, so distant water stays calm.
+[/list]
+The mod changes only the water the game already draws.
+
+[size=5][b]Together with other mods[/b][/size]
+Waves works on its own.
+[list]
+[*][b]With MT2 Environment:[/b] waves run with the wind, rain draws rings and storms bring white crests.
+[*][b]With a mod that reflects the water:[/b] the reflections move with the waves.
+[/list]
+
+[size=5][b]Requirements[/b][/size]
+[list]
+[*]MMORPG Tycoon 2 game build 26719430 on Steam (Windows x64)
+[*][url=https://www.nexusmods.com/mmorpgtycoon2/mods/25]MT2 Mod Framework[/url] 0.8.0 or newer
+[*]A graphics driver with OpenGL 4.1
+[/list]
+
+[size=5][b]Installation[/b][/size]
+[list=1]
+[*]Close the game. Install the [url=https://www.nexusmods.com/site/mods/2465]MMORPG Tycoon 2 Vortex Extension[/url] and the Framework Runtime.
+[*]Install Waves through Vortex, enable it and deploy.
+[*]Start the game through Steam and load a world.
+[/list]
+By hand: extract the folder [font=Courier New]doodesch.waves[/font] into [font=Courier New]mods[/font] in your Framework profile.
+
+[size=5][b]Settings[/b][/size]
+Open [b]Mods...[/b] and select [b]Waves[/b]. You can change wave height and speed and switch off the sparkles or the shore foam. Changes apply at once.
+
+[size=5][b]Compatibility[/b][/size]
+[list]
+[*]Works with worlds you already play.
+[*]Changes only your own picture. Other players in co-op do not need it. Not tested in co-op yet.
+[/list]
+
+[size=5][b]Uninstall[/b][/size]
+Close the game, remove the mod in Vortex and deploy. The mod writes nothing into your saves.
+
+[size=5][b]Credits[/b][/size]
+By DooDesch. MMORPG Tycoon 2 is by VectorStorm. This is an independent community project. [url=https://github.com/DooDesch-Mods/MMORPGTycoon2-Waves]Source and changelog[/url]
+
+[size=2][color=#888888]Thanks to everyone who endorses, reports bugs or shares ideas. Tips toward server costs: [url=https://ko-fi.com/doodesch]ko-fi.com/doodesch[/url][/color][/size]
