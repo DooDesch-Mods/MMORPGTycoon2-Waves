@@ -29,14 +29,14 @@ struct Settings {
 };
 struct Water {
     GLuint program;
-    GLint drift, look;
+    GLint drift, look, wind;
 };
 
 const MT2FW_Host* host = nullptr;
 uint64_t tokens[3]{};
 Settings settings;
 std::vector<Water> water;
-double drift_x = 0, drift_z = 0, seconds = 0;
+double drift_x = 0, drift_z = 0, seconds = 0, wave_time = 0;
 uint64_t next_search = 0, world_since = 0, told = 0;
 MT2Environment_GetFn environment = nullptr;
 std::string last_failure;
@@ -83,7 +83,7 @@ void search_programs() {
         get_program(id, GL_LINK_STATUS, &linked);
         if (!linked) continue;
         const GLint drift = get_location(id, shaders::drift_uniform);
-        if (drift >= 0) found.push_back({id, drift, get_location(id, shaders::look_uniform)});
+        if (drift >= 0) found.push_back({id, drift, get_location(id, shaders::look_uniform), get_location(id, shaders::wind_uniform)});
     }
     if (found.size() != told) {
         told = found.size();
@@ -91,10 +91,11 @@ void search_programs() {
     }
     water = std::move(found);
 }
-void send(const float (&drift)[4], const float (&look)[4]) {
+void send(const float (&drift)[4], const float (&look)[4], const float (&wind)[4]) {
     for (const auto& w : water) {
         set_vector(w.program, w.drift, 1, drift);
         if (w.look >= 0) set_vector(w.program, w.look, 1, look);
+        if (w.wind >= 0) set_vector(w.program, w.wind, 1, wind);
     }
 }
 
@@ -141,12 +142,14 @@ void MT2FW_CALL on_render(void*, const char*, size_t) {
         // Large numbers lose their fraction on the graphics card, so the way starts again after many hours.
         drift_x = std::fmod(drift_x + to_x * travel, 100000.0);
         drift_z = std::fmod(drift_z + to_z * travel, 100000.0);
-        // Foam lines and rain rings repeat without a jump after one hour.
+        // Foam lines, rain rings and waves repeat without a jump after one hour.
         seconds = std::fmod(seconds + passed, 3600.0);
+        wave_time = std::fmod(wave_time + passed * settings.speed * (0.75f + wind / 12), 3600.0);
 
         const float drift[4]{float(drift_x), float(drift_z), float(seconds), settings.height * rough};
         const float look[4]{settings.sparkles ? 1 - cover * 0.8f : 0, settings.shore ? 1.f : 0.f, rain, storm};
-        send(drift, look);
+        const float blows[4]{to_x, to_z, wind, float(wave_time)};
+        send(drift, look, blows);
         last_failure.clear();
     } catch (const std::exception& error) {
         failure(error.what());
@@ -191,7 +194,7 @@ void release() {
     // Zeros give the water of the game again.
     if (wglGetCurrentContext()) {
         const float none[4]{};
-        send(none, none);
+        send(none, none, none);
     }
     water.clear();
 }

@@ -4,13 +4,14 @@ The water of MMORPG Tycoon 2 moves: waves, sun sparkles and foam that rolls onto
 
 > 🛟 **Need help or found a bug?** Get support at [support.doodesch.de/waves](https://support.doodesch.de/waves).
 
-> Seen in the game with version 0.1.2: the sea moves right after a world is loaded, also with Radiance and Environment installed. Not seen yet: the lighter waves of 0.1.3, lakes, rain rings and storm crests, co-op.
+> Seen in the game with version 0.1.2: the sea moves right after a world is loaded, also with Radiance and Environment installed. Not seen yet: the new waves of 0.2.0, lakes, rain rings and storm crests, co-op.
 
 ## What it does
 
-- Waves run across the sea. Long waves travel faster than short ones.
-- The sun sparkles on the crests.
-- Lines of foam roll onto the shore.
+- A swell with crests in several sizes runs across the sea. Long waves travel faster than short ones.
+- Fine ripples run over it, and the sun sparkles on the crests.
+- The water is clear over the sand and deep blue in the troughs.
+- Foam rolls onto the shore. With more wind, it also breaks on the high crests.
 - Small waves fade out when you zoom away, so distant water stays calm.
 
 The mod changes only the water the game already draws. It adds no extra drawing pass.

@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.2.0
+
+### Changed
+
+- The sea has new waves: a shaped swell with crests in several sizes, fine ripples on top, deep blue troughs and light crests.
+- The water is clear and light over the sand.
+- The sea mirrors the sky where you look along it.
+- The foam at the shore is new, and foam breaks on high crests when the wind is up.
+- Rain rings are larger.
+
 ## 0.1.3
 
 ### Changed
