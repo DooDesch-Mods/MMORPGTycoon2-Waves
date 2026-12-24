@@ -74,7 +74,7 @@ std::string read(const std::string& name) {
     return text;
 }
 std::string expand(const std::string& text) {
-    static const std::regex line(R"(\n[ \t]*#include[ \t]+"([^"]+)"[^\n]*)");
+    static const std::regex line(R"re(\n[ \t]*#include[ \t]+"([^"]+)"[^\n]*)re");
     std::smatch found;
     if (!std::regex_search(text, found, line)) return text;
     return found.prefix().str() + "\n" + expand(read(found[1].str())) + expand(found.suffix().str());
