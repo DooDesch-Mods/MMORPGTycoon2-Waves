@@ -29,7 +29,7 @@ Waves works on its own.
 Requires Windows x64, MMORPG Tycoon 2 build 26719430 on Steam, [MT2 Mod Framework](https://www.nexusmods.com/mmorpgtycoon2/mods/25) 0.8.0 or later and a graphics driver with OpenGL 4.1.
 
 1. Install MT2 Mod Framework.
-2. Install the Waves ZIP with the [Vortex extension](https://www.nexusmods.com/site/mods/2465), or put the folder `doodesch.waves` into `mods` in your Framework profile.
+2. Download Waves from [Nexus Mods](https://www.nexusmods.com/mmorpgtycoon2/mods/38) and install the ZIP with the [Vortex extension](https://www.nexusmods.com/site/mods/2465), or put the folder `doodesch.waves` into `mods` in your Framework profile.
 3. Start the game and load a world.
 
 ## Settings
