@@ -47,7 +47,8 @@ PFNGLGETUNIFORMLOCATIONPROC get_location = nullptr;
 PFNGLPROGRAMUNIFORM4FVPROC set_vector = nullptr;
 
 Json request(const char* operation, const Json& arguments) {
-    static thread_local std::vector<char> output(1024 * 1024);
+    // The framework runs a request only with a buffer of the size it names for an empty one.
+    static thread_local std::vector<char> output(host->request(host->context, operation, "{}", nullptr, 0));
     const auto encoded = arguments.dump();
     const auto length = host->request(host->context, operation, encoded.c_str(), output.data(), output.size());
     if (!length || length > output.size()) throw std::runtime_error(std::string("No framework response for ") + operation);

@@ -2,7 +2,7 @@
   "id": "doodesch.waves",
   "name": "Waves",
   "description": "The water moves: waves, sun sparkles and foam that rolls onto the shore.",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "api_version": "1.0.0",
   "type": "native",
   "entry": "MT2Waves.dll",

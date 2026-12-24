@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.1
+
+### Fixed
+
+- The mod did not load.
+
 ## 0.1.0
 
 ### Added

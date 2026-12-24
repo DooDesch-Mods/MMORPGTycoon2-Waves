@@ -4,7 +4,7 @@ The water of MMORPG Tycoon 2 moves: waves, sun sparkles and foam that rolls onto
 
 > 🛟 **Need help or found a bug?** Get support at [support.doodesch.de/waves](https://support.doodesch.de/waves).
 
-> Version 0.1.0 has not been tested in the game yet.
+> Version 0.1.1 has not been tested in the game yet.
 
 ## What it does
 
