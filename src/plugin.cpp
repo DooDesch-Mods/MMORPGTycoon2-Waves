@@ -119,8 +119,9 @@ void MT2FW_CALL on_render(void*, const char*, size_t) {
         if (const auto tick = GetTickCount64(); tick >= next_search) {
             look_for_environment();
             search_programs();
-            // The programs are compiled once. A later search only covers variants the game compiles late.
-            next_search = tick + (water.empty() ? 2000 : 30000);
+            // The game can compile the sea shader well after the lake shader, so the search goes on. One search
+            // takes well under a millisecond.
+            next_search = tick + 1000;
             if (world_since && tick > world_since + 10000 && water.empty()) failure("No water shader of this mod runs in the game");
         }
         if (water.empty()) return;

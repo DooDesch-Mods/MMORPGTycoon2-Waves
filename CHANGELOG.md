@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.2
+
+### Fixed
+
+- The sea stayed still for up to half a minute after a world was loaded.
+
 ## 0.1.1
 
 ### Fixed
