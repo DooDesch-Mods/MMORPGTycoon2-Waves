@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.1
+
+### Fixed
+
+- Far water no longer turns almost white or breaks into rows of stripes towards the horizon.
+
 ## 0.2.0
 
 ### Changed

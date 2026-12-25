@@ -31,7 +31,8 @@ float mt2waves_noise(vec2 p)
 		mix(mt2waves_hash(i + vec2(0.0, 1.0)), mt2waves_hash(i + vec2(1.0, 1.0)), f.x), f.y);
 }
 // Slope of the waves at a place. crest is about -1 in a trough and 1 on a high crest. pixel is the size of one pixel
-// in the world: waves of only a few pixels fade out. bend and group are slow values from -0.5 to 0.5 over the map:
+// in the world: waves of only a few pixels fade out, and far water lies calmer, because the long waves would show as
+// regular stripes there. bend and group are slow values from -0.5 to 0.5 over the map:
 // they bend the crests and gather the waves. Without them the sum of the waves repeats as a grid.
 vec2 mt2waves_slope(vec2 at, vec2 bend, vec2 group, float pixel, out float crest)
 {
@@ -62,8 +63,9 @@ vec2 mt2waves_slope(vec2 at, vec2 bend, vec2 group, float pixel, out float crest
 		most += 0.534 * weight;
 		size *= 0.78;
 	}
-	crest = high / most;
-	return slope * (0.56 / (most * 1.5 + 0.35)) * mt2wavesDrift.w;
+	float calm = clamp((18.0 - pixel) / 12.0, 0.0, 1.0) / (1.0 + max(pixel - 0.9, 0.0) * 0.45);
+	crest = high / most * calm;
+	return slope * (0.56 / (most * 1.5 + 0.35)) * mt2wavesDrift.w * calm;
 }
 // Rings of rain drops, one drop at a time in each cell.
 vec2 mt2waves_ring(vec2 p, float seconds)
@@ -112,7 +114,8 @@ constexpr const char* sea_surface = R"glsl(
 		// has none, and there its pattern is not worked out.
 		float wild = clamp(mt2wavesWind.z / 10.0 + mt2wavesLook.w, 0.0, 1.0);
 		float top = mix(0.62, 0.24, wild);
-		float caps = smoothstep(top, top + 0.22, mt2waves_crest) * smoothstep(3.0, 9.0, depth);
+		// No crest foam far away: single caps are too small to see there and would add up to white rows.
+		float caps = smoothstep(top, top + 0.22, mt2waves_crest) * smoothstep(3.0, 9.0, depth) * clamp(1.8 - pixel * 0.6, 0.0, 1.0);
 		float fine = 1.0 - smoothstep(0.12, 0.35, fwidth(depth) * 0.7);
 		float shore = smoothstep(0.95, 1.2, depth) * (1.0 - smoothstep(2.2, 7.0, depth)) * (1.0 - smoothstep(40.0, 90.0, distanceToLand))
 			* fine * mt2wavesLook.y;
@@ -142,8 +145,9 @@ constexpr const char* sea_glitter = R"glsl(
 		float daylight = smoothstep(0.02, 0.2, dot(directionalColor, vec3(0.333)));
 		// Water mirrors the sky where the eye looks along it.
 		float along = pow(1.0 - clamp(dot(N, V), 0.0, 1.0), 4.0);
-		vec3 sky = ambientColor * vec3(1.05, 1.35, 1.75) + directionalColor * 0.12;
-		finalColor = mix(finalColor, sky, clamp(0.02 + along * 1.6, 0.0, 0.55) * (1.0 - mt2waves_foam) * fogFactor);
+		// The mirrored sky stays near the colour of the water, so strong light does not turn the far sea white.
+		vec3 sky = min(ambientColor * vec3(1.05, 1.35, 1.75) + directionalColor * 0.12, finalColor * vec3(1.12, 1.2, 1.3) + vec3(0.02, 0.05, 0.1));
+		finalColor = mix(finalColor, sky, clamp(0.02 + along * 1.2, 0.0, 0.45) * (1.0 - mt2waves_foam) * fogFactor);
 		if (mt2wavesLook.x > 0.0)
 		{
 			// The sun glitters where a wave turns its image to the eye.
