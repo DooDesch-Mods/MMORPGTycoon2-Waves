@@ -77,7 +77,7 @@ vec2 mt2waves_slope(vec2 at, vec2 wide, vec2 tight, float pixel, out float crest
 		vec2 mine = vec2(cos(4.1 * float(i) + 0.6), sin(4.1 * float(i) + 0.6));
 		float gathered = clamp(1.0 + dot(own, vec2(-mine.y, mine.x)) * 3.4, 0.05, 2.2);
 		// The short waves stay low, or each draws a row of thin parallel lines.
-		float weight = (0.08 + along * along * along) * gathered * (min(size, 70.0) / 55.0 + 0.05) * (i < 4 ? 1.0 : 0.35) * seen;
+		float weight = (0.08 + along * along * along) * gathered * (min(size, 70.0) / 55.0 + 0.05) * (i < 4 ? 1.0 : mix(0.35, 0.18, smoothstep(0.15, 0.7, pixel))) * seen;
 		float k = 6.2831853 / size;
 		// Whole turns per hour, so the time of the waves can start again after one.
 		float omega = floor(sqrt(9.8 * k) * 630.0) * 0.00174532925;
@@ -114,15 +114,19 @@ constexpr const char* sea_surface = R"glsl(
 		float pixel = max(length(fwidth(place)), 0.001), depth = -deltaHeight;
 		// Waves get lower where they run up the beach.
 		float open = 0.3 + 0.7 * smoothstep(0.6, 9.0, depth);
+		// Far out the sea is rough and it lies calm towards the coast, and from higher up less moves.
+		float above = smoothstep(0.15, 0.7, pixel);
+		float coast = mix(1.0, mix(0.3, 1.0, smoothstep(20.0, 420.0, distanceToLand)), mix(0.3, 1.0, above));
+		float lively = coast * mix(1.0, 0.7, above);
 		vec2 wide, tight;
 		mt2waves_slow(place, wide, tight);
 		// The normal map of the game, very large, frays the crests, so their edges look like water close up. Two layers
 		// drift at different speeds. The bias smooths the detail from higher up.
 		vec2 run = mt2wavesDrift.xy;
-		vec2 grain = texture(base, (place - run * 0.61) / 610.0, 2.5).rg
-			+ texture(base, (place.yx - run.yx * 0.29) / 290.0 + 0.53, 2.5).rg - 1.0;
-		vec2 slope = mt2waves_slope(place + grain * 22.0, wide, tight, pixel, mt2waves_crest) * open;
-		mt2waves_crest *= open * min(mt2wavesDrift.w, 1.3);
+		vec2 grain = texture(base, (place - run * 0.61) / 610.0, 2.5 + above * 1.5).rg
+			+ texture(base, (place.yx - run.yx * 0.29) / 290.0 + 0.53, 2.5 + above * 1.5).rg - 1.0;
+		vec2 slope = mt2waves_slope(place + grain * 22.0, wide, tight, pixel, mt2waves_crest) * open * lively;
+		mt2waves_crest *= open * lively * min(mt2wavesDrift.w, 1.3);
 		// Two layers of small ripples run with the wind across each other. The slow values push them around, so the
 		// tiles of the texture do not show, and the second layer is turned against the first.
 		// The bias leaves out the grain of the texture.
@@ -130,7 +134,7 @@ constexpr const char* sea_surface = R"glsl(
 			+ texture(base, mat2(-0.32, 0.95, -0.95, -0.32) * (place - run * 0.7) / 29.0 + wide.yx * 1.6, 0.8).rg - 1.0;
 		// Patches of smooth and of rough water wander over the sea.
 		float rough = smoothstep(-0.35, 0.35, wide.y + tight.x * 0.6);
-		ripple *= mix(0.25, 1.6, rough);
+		ripple *= mix(0.25, 1.6, rough) * lively * mix(1.0, 0.7, above);
 		slope += ripple * (0.11 + 0.008 * mt2wavesWind.z) * min(mt2wavesDrift.w, 1.5);
 		float rings = mt2wavesLook.z * clamp(2.0 - pixel * 2.5, 0.0, 1.0);
 		if (rings > 0.0)
@@ -203,7 +207,10 @@ constexpr const char* lake_surface = R"glsl(
 		float crest;
 		vec2 place = worldPosition.xz, wide, tight;
 		mt2waves_slow(place, wide, tight);
-		vec2 slope = mt2waves_slope(place, wide, tight, max(length(fwidth(place)), 0.001), crest);
+		float pixel = max(length(fwidth(place)), 0.001);
+		float lively = mix(1.0, 0.6, smoothstep(0.15, 0.7, pixel));
+		vec2 slope = mt2waves_slope(place, wide, tight, pixel, crest) * lively;
+		crest *= lively;
 		vec3 sunward = lightSource[0].position.xyz;
 		sunward = length(sunward) > 0.001 ? normalize(sunward) : vec3(0.6, 0.6, 0.5);
 		finalColor *= 1.0 + clamp(-dot(slope, sunward.xz) * 1.6, -0.18, 0.3) + crest * 0.12;
