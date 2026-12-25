@@ -8,6 +8,8 @@ The water of MMORPG Tycoon 2 moves: waves, sun sparkles and foam that rolls onto
 
 ![The same coast without and with Waves](listing/before-after.jpg)
 
+![The water in motion, with Radiance in the same world](listing/film.webp)
+
 ## What it does
 
 - A swell with crests in several sizes runs across the sea. Long waves travel faster than short ones.
