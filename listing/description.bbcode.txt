@@ -17,6 +17,9 @@ The sea in your world stands still. This mod makes it move.
 [/list]
 The mod changes only the water the game already draws.
 
+[img]https://raw.githubusercontent.com/DooDesch-Mods/MMORPGTycoon2-Waves/main/listing/film.webp[/img]
+[size=2][color=#888888]The water in motion. [url=https://www.nexusmods.com/mmorpgtycoon2/mods/36]Radiance[/url] runs in this world too.[/color][/size]
+
 [img]https://raw.githubusercontent.com/DooDesch-Mods/MMORPGTycoon2-Waves/main/listing/before-after.jpg[/img]
 
 [size=5][b]Requirements[/b][/size]
