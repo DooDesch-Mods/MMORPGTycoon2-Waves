@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.3.0
+
+### Changed
+
+- The waves no longer look repeated: every wave bends, swells and dies down on its own, and patches of smooth and rough water wander over the sea.
+- The crests have frayed edges instead of smooth strokes.
+- The open sea is a deeper blue.
+
 ## 0.2.1
 
 ### Fixed

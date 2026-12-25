@@ -30,32 +30,58 @@ float mt2waves_noise(vec2 p)
 	return mix(mix(mt2waves_hash(i), mt2waves_hash(i + vec2(1.0, 0.0)), f.x),
 		mix(mt2waves_hash(i + vec2(0.0, 1.0)), mt2waves_hash(i + vec2(1.0, 1.0)), f.x), f.y);
 }
+// Two noises for hardly more than the price of one.
+vec2 mt2waves_hash2(vec2 p)
+{
+	vec3 q = fract(vec3(p.xyx) * vec3(0.1031, 0.1030, 0.0973));
+	q += dot(q, q.yzx + 33.33);
+	return fract((q.xx + q.yz) * q.zy);
+}
+vec2 mt2waves_noise2(vec2 p)
+{
+	vec2 i = floor(p), f = fract(p);
+	f = f * f * (3.0 - 2.0 * f);
+	return mix(mix(mt2waves_hash2(i), mt2waves_hash2(i + vec2(1.0, 0.0)), f.x),
+		mix(mt2waves_hash2(i + vec2(0.0, 1.0)), mt2waves_hash2(i + vec2(1.0, 1.0)), f.x), f.y);
+}
+// Slow values from -0.5 to 0.5 that never repeat, wide ones and tight ones.
+void mt2waves_slow(vec2 at, out vec2 wide, out vec2 tight)
+{
+	// Turned against the axes of the map, so the noise shows no grid.
+	vec2 turned = mat2(0.8, 0.6, -0.6, 0.8) * at;
+	wide = mt2waves_noise2(turned / 149.0) - 0.5;
+	tight = mt2waves_noise2(turned / 59.0 + 41.7) - 0.5;
+}
 // Slope of the waves at a place. crest is about -1 in a trough and 1 on a high crest. pixel is the size of one pixel
 // in the world: waves of only a few pixels fade out, and far water lies calmer, because the long waves would show as
-// regular stripes there. bend and group are slow values from -0.5 to 0.5 over the map:
-// they bend the crests and gather the waves. Without them the sum of the waves repeats as a grid.
-vec2 mt2waves_slope(vec2 at, vec2 bend, vec2 group, float pixel, out float crest)
+// regular stripes there. Every wave takes its own mix of the slow values to bend its crests and to swell or die down,
+// so no wave is a long straight line and the sum of the waves does not repeat.
+vec2 mt2waves_slope(vec2 at, vec2 wide, vec2 tight, float pixel, out float crest)
 {
 	vec2 slope = vec2(0.0);
 	float high = 0.0, most = 0.001;
-	at += bend * 56.0 + group * 14.0;
-	vec2 swell = clamp(1.0 + group * 3.2, 0.15, 1.9), chop = clamp(1.0 + bend * 3.2, 0.15, 1.9);
+	// A wiggle makes the crests uneven: two sines the slow values push around, which costs less than more noise.
+	vec2 wiggle = sin(at.yx * vec2(0.17, 0.13) + at * vec2(0.051, -0.067) + tight * 17.0 + wide.yx * 29.0) * 1.7;
+	at += wide * 40.0 + tight * 9.0 + wiggle;
 	float size = 104.0;
-	for (int i = 0; i < 11; i++)
+	for (int i = 0; i < 9; i++)
 	{
-		float seen = clamp(size / (pixel * 5.0) - 0.8, 0.0, 1.0);
+		// The shortest waves only show close up. From higher up they would draw thin parallel lines.
+		float seen = clamp(size / (pixel * (i < 7 ? 5.0 : 16.0)) - 0.8, 0.0, 1.0);
 		if (seen <= 0.0) break;
-		// The directions go round the circle. The wind picks which of them are strong, so a turn of the wind
-		// changes the sea without a jump.
-		float turn = 0.7 + 2.39996 * float(i);
-		vec2 way = vec2(cos(turn), sin(turn));
+		// The wind picks which directions are strong, so a turn of the wind changes the sea without a jump.
+		vec2 way = vec2(cos(0.7 + 2.39996 * float(i)), sin(0.7 + 2.39996 * float(i)));
 		float along = 0.5 + 0.5 * dot(way, mt2wavesWind.xy);
-		vec2 gathered = i < 6 ? swell : chop;
-		float weight = (0.08 + along * along * along) * ((i & 1) == 0 ? gathered.x : gathered.y) * sqrt(size / 40.0) * seen;
+		// Long waves change over long distances, short ones quickly.
+		vec2 own = i < 4 ? wide : tight;
+		vec2 mine = vec2(cos(4.1 * float(i) + 0.6), sin(4.1 * float(i) + 0.6));
+		float gathered = clamp(1.0 + dot(own, vec2(-mine.y, mine.x)) * 3.4, 0.05, 2.2);
+		// The short waves stay low, or each draws a row of thin parallel lines.
+		float weight = (0.08 + along * along * along) * gathered * (min(size, 70.0) / 55.0 + 0.05) * (i < 4 ? 1.0 : 0.35) * seen;
 		float k = 6.2831853 / size;
 		// Whole turns per hour, so the time of the waves can start again after one.
 		float omega = floor(sqrt(9.8 * k) * 630.0) * 0.00174532925;
-		float phase = dot(way, at) * k - omega * mt2wavesWind.w + 1.7 * float(i * i);
+		float phase = dot(way, at) * k - omega * mt2wavesWind.w + 1.7 * float(i * i) + dot(own, mine) * (i < 4 ? 10.0 : 12.0);
 		float wave = exp(sin(phase) - 1.0), rise = wave * cos(phase);
 		slope += way * rise * weight;
 		at -= way * rise * weight * size * 0.075;
@@ -88,14 +114,24 @@ constexpr const char* sea_surface = R"glsl(
 		float pixel = max(length(fwidth(place)), 0.001), depth = -deltaHeight;
 		// Waves get lower where they run up the beach.
 		float open = 0.3 + 0.7 * smoothstep(0.6, 9.0, depth);
-		// The normal map of the game, very large, gives the slow values.
-		vec2 bend = textureLod(base, place / 610.0, 1.0).rg - 0.5, group = textureLod(base, place.yx / 290.0 + 0.53, 1.0).rg - 0.5;
-		vec2 slope = mt2waves_slope(place, bend, group, pixel, mt2waves_crest) * open;
-		mt2waves_crest *= open * min(mt2wavesDrift.w, 1.3);
-		// Two layers of small ripples run with the wind across each other.
+		vec2 wide, tight;
+		mt2waves_slow(place, wide, tight);
+		// The normal map of the game, very large, frays the crests, so their edges look like water close up. Two layers
+		// drift at different speeds. The bias smooths the detail from higher up.
 		vec2 run = mt2wavesDrift.xy;
-		vec2 ripple = texture(base, (place - run * 1.1) / 67.0).rg + texture(base, (place.yx - run.yx * 0.7) / 29.0 + 0.37).rg - 1.0;
-		slope += ripple * (0.075 + 0.006 * mt2wavesWind.z) * min(mt2wavesDrift.w, 1.5);
+		vec2 grain = texture(base, (place - run * 0.61) / 610.0, 2.5).rg
+			+ texture(base, (place.yx - run.yx * 0.29) / 290.0 + 0.53, 2.5).rg - 1.0;
+		vec2 slope = mt2waves_slope(place + grain * 22.0, wide, tight, pixel, mt2waves_crest) * open;
+		mt2waves_crest *= open * min(mt2wavesDrift.w, 1.3);
+		// Two layers of small ripples run with the wind across each other. The slow values push them around, so the
+		// tiles of the texture do not show, and the second layer is turned against the first.
+		// The bias leaves out the grain of the texture.
+		vec2 ripple = texture(base, (place - run * 1.1) / 73.0 + wide * 0.8, 0.8).rg
+			+ texture(base, mat2(-0.32, 0.95, -0.95, -0.32) * (place - run * 0.7) / 29.0 + wide.yx * 1.6, 0.8).rg - 1.0;
+		// Patches of smooth and of rough water wander over the sea.
+		float rough = smoothstep(-0.35, 0.35, wide.y + tight.x * 0.6);
+		ripple *= mix(0.25, 1.6, rough);
+		slope += ripple * (0.11 + 0.008 * mt2wavesWind.z) * min(mt2wavesDrift.w, 1.5);
 		float rings = mt2wavesLook.z * clamp(2.0 - pixel * 2.5, 0.0, 1.0);
 		if (rings > 0.0)
 			slope += (mt2waves_ring(place * 0.36, mt2wavesDrift.z) + mt2waves_ring(place * 0.55 + 9.4, mt2wavesDrift.z + 0.37)) * rings * 0.55;
@@ -104,16 +140,18 @@ constexpr const char* sea_surface = R"glsl(
 		// Clear and light over the sand, deep and dark in the troughs, green light through the crests.
 		float shallow = 1.0 - smoothstep(0.8, 11.0, depth);
 		color.rgb = mix(color.rgb, vec3(0.13, 0.68, 0.66), shallow * 0.5);
-		color.rgb *= mix(vec3(1.0), vec3(0.58, 0.72, 0.85), smoothstep(0.0, 0.5, -mt2waves_crest));
-		color.rgb = mix(color.rgb, color.rgb * vec3(1.25, 1.42, 1.28) + vec3(0.0, 0.035, 0.02), smoothstep(0.0, 0.6, mt2waves_crest));
-		// The side of a wave that faces the sun is lighter.
+		// The open sea is a deeper blue, so light crests stand out against it.
+		color.rgb *= mix(vec3(1.0), vec3(0.62, 0.74, 0.86), smoothstep(6.0, 20.0, depth));
+		color.rgb *= mix(vec3(1.0), vec3(0.76, 0.85, 0.93), smoothstep(0.0, 0.6, -mt2waves_crest));
+		color.rgb = mix(color.rgb, color.rgb * vec3(1.3, 1.55, 1.36) + vec3(0.0, 0.045, 0.03), smoothstep(0.08, 0.65, mt2waves_crest));		// The side of a wave that faces the sun is lighter.
 		vec3 sunward = lightSource[0].position.xyz / max(length(lightSource[0].position.xyz), 0.001);
 		color.rgb *= 1.0 + clamp(-dot(slope, sunward.xz) * 1.5, -0.24, 0.34);
 
 		// Foam: on the highest crests when the wind is strong, and where waves roll onto the shore. Most of the sea
 		// has none, and there its pattern is not worked out.
 		float wild = clamp(mt2wavesWind.z / 10.0 + mt2wavesLook.w, 0.0, 1.0);
-		float top = mix(0.62, 0.24, wild);
+		// Caps break where the water is rough, so they stand in loose groups.
+		float top = mix(0.66, 0.46, wild) - rough * 0.12;
 		// No crest foam far away: single caps are too small to see there and would add up to white rows.
 		float caps = smoothstep(top, top + 0.22, mt2waves_crest) * smoothstep(3.0, 9.0, depth) * clamp(1.8 - pixel * 0.6, 0.0, 1.0);
 		float fine = 1.0 - smoothstep(0.12, 0.35, fwidth(depth) * 0.7);
@@ -163,10 +201,9 @@ constexpr const char* lake_surface = R"glsl(
 	if (mt2wavesDrift.w > 0.0)
 	{
 		float crest;
-		vec2 place = worldPosition.xz;
-		// A lake is small, so noise is enough for the slow values.
-		vec2 bend = vec2(mt2waves_noise(place / 83.0), mt2waves_noise(place / 83.0 + 31.7)) - 0.5;
-		vec2 slope = mt2waves_slope(place, bend * 0.6, bend.yx * 0.6, max(length(fwidth(place)), 0.001), crest);
+		vec2 place = worldPosition.xz, wide, tight;
+		mt2waves_slow(place, wide, tight);
+		vec2 slope = mt2waves_slope(place, wide, tight, max(length(fwidth(place)), 0.001), crest);
 		vec3 sunward = lightSource[0].position.xyz;
 		sunward = length(sunward) > 0.001 ? normalize(sunward) : vec3(0.6, 0.6, 0.5);
 		finalColor *= 1.0 + clamp(-dot(slope, sunward.xz) * 1.6, -0.18, 0.3) + crest * 0.12;
