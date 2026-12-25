@@ -6,6 +6,8 @@ The water of MMORPG Tycoon 2 moves: waves, sun sparkles and foam that rolls onto
 
 > The sea moves right after a world is loaded, also with Radiance and Environment installed. The new wave look is brand new in 0.2.0, and the effects with Environment are young too. Tell me if something looks off.
 
+![The same coast without and with Waves](listing/before-after.jpg)
+
 ## What it does
 
 - A swell with crests in several sizes runs across the sea. Long waves travel faster than short ones.

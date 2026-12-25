@@ -5,6 +5,8 @@ The sea in your world stands still. This mod makes it move.
 
 [url=https://mods.doodesch.de][img]https://mods.doodesch.de/img/badge.png[/img][/url]
 
+[img]https://raw.githubusercontent.com/DooDesch-Mods/MMORPGTycoon2-Waves/main/listing/banner.jpg[/img]
+
 [size=5][b]What it does[/b][/size]
 [list]
 [*][b]Waves[/b] in several sizes run across the sea. Long waves travel faster than short ones.
@@ -14,6 +16,8 @@ The sea in your world stands still. This mod makes it move.
 [*]Small waves fade out when you zoom away, so distant water stays calm.
 [/list]
 The mod changes only the water the game already draws.
+
+[img]https://raw.githubusercontent.com/DooDesch-Mods/MMORPGTycoon2-Waves/main/listing/before-after.jpg[/img]
 
 [size=5][b]Requirements[/b][/size]
 [list]
