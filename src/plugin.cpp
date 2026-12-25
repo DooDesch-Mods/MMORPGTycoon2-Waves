@@ -158,8 +158,8 @@ void MT2FW_CALL on_render(void*, const char*, size_t) {
 
 void define(const char* key, Json schema) { request("config.define", {{"key", key}, {"schema", std::move(schema)}}); }
 void define_settings() {
-    define("height", {{"type", "number"}, {"default", 1.0}, {"min", 0.0}, {"max", 2.0}, {"label", "Wave height"}, {"description", "0 keeps the water of the game."}});
-    define("speed", {{"type", "number"}, {"default", 1.0}, {"min", 0.0}, {"max", 2.0}, {"label", "Wave speed"}});
+    define("height", {{"type", "number"}, {"default", 1.0}, {"min", 0.0}, {"max", 2.0}, {"label", "Wave height"}, {"description", "1 is the normal height, 0 keeps the water of the game."}});
+    define("speed", {{"type", "number"}, {"default", 1.0}, {"min", 0.0}, {"max", 2.0}, {"label", "Wave speed"}, {"description", "1 is the normal speed."}});
     define("sparkles", {{"type", "boolean"}, {"default", true}, {"label", "Sun sparkles on the water"}});
     define("shore", {{"type", "boolean"}, {"default", true}, {"label", "Foam rolls onto the shore"}});
 }
