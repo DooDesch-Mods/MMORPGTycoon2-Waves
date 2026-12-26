@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.3.1
+
+### Changed
+
+- The Mods window of MT2 Mod Framework 0.10.0 and newer shows a game icon for Waves.
+- Short explanations next to the settings in the Mods window.
+
 ## 0.3.0
 
 ### Changed
