@@ -2,6 +2,7 @@
   "id": "doodesch.waves",
   "name": "Waves",
   "description": "The water moves: waves, sun sparkles and foam that rolls onto the shore.",
+  "icon": "icon-vehicle",
   "version": "0.3.0",
   "api_version": "1.0.0",
   "type": "native",
